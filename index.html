@@ -5,716 +5,725 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#07111f">
-
+  <meta name="description" content="DAVAO PULSE — Davao City information and community dashboard.">
   <title>DAVAO PULSE | City Intelligence</title>
-  <meta name="description" content="Explore Davao City through weather, mapping, traffic information and community reports.">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
-  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-
 <body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
 
-<div id="mobileOverlay" class="mobile-overlay" aria-hidden="true" onclick="closeSidebar()"></div>
-
-<div class="app-shell">
-
-  <!-- SIDEBAR -->
-  <aside id="sidebar" class="sidebar">
-
-    <div class="brand">
-      <div class="brand-icon">
-        <i data-lucide="activity"></i>
-      </div>
-      <div>
-        <h1>DAVAO<span> PULSE</span></h1>
-        <p>CITY INTELLIGENCE</p>
-      </div>
-    </div>
-
-    <div class="nav-heading">MAIN MENU</div>
-
-    <nav id="navigation" class="navigation">
-      <button class="nav-item active" data-page="overview" onclick="showPage('overview',this)">
-        <i data-lucide="layout-dashboard"></i>
-        <span>Overview</span>
-      </button>
-
-      <button class="nav-item" data-page="weather" onclick="showPage('weather',this)">
-        <i data-lucide="cloud-sun"></i>
-        <span>Live Weather</span>
-      </button>
-
-      <button class="nav-item" data-page="map" onclick="showPage('map',this)">
-        <i data-lucide="map"></i>
-        <span>City Map</span>
-      </button>
-
-      <button class="nav-item" data-page="traffic" onclick="showPage('traffic',this)">
-        <i data-lucide="car"></i>
-        <span>Traffic</span>
-      </button>
-
-      <button class="nav-item" data-page="reports" onclick="showPage('reports',this)">
-        <i data-lucide="users"></i>
-        <span>Community</span>
-      </button>
-
-      <button class="nav-item" data-page="admin" onclick="showPage('admin',this)">
-        <i data-lucide="shield"></i>
-        <span>Administration</span>
-      </button>
-    </nav>
-
-    <div class="sidebar-bottom">
-      <div class="system-card">
-        <div class="system-label">PLATFORM STATUS</div>
-        <div class="system-status">
-          <span class="status-dot"></span>
-          Interface online
-        </div>
-        <p>DAVAO PULSE v1.0</p>
-      </div>
-    </div>
-
-  </aside>
-
-  <!-- MAIN CONTENT -->
-  <main class="main-content">
-
-    <!-- TOPBAR -->
-    <header class="topbar">
-
-      <div class="topbar-left">
-        <button id="menuButton" class="menu-button" onclick="toggleSidebar()" aria-label="Open navigation" aria-expanded="false">
-          <i data-lucide="menu"></i>
-        </button>
-
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark"><i data-lucide="activity"></i></div>
         <div>
-          <p class="eyebrow">DAVAO CITY, PHILIPPINES</p>
-          <h2 id="pageTitle">City Overview</h2>
+          <div class="brand-name">DAVAO<span>PULSE</span></div>
+          <div class="brand-caption">CITY INTELLIGENCE</div>
         </div>
       </div>
 
-      <div class="topbar-right">
-        <div class="live-indicator">
-          <span class="status-dot"></span>
-          SYSTEM ONLINE
-        </div>
-
-        <button class="icon-button" aria-label="Notifications">
-          <i data-lucide="bell"></i>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-page="overview">
+          <i data-lucide="layout-dashboard"></i><span>Overview</span>
         </button>
+        <button class="nav-item" data-page="weather">
+          <i data-lucide="cloud-sun"></i><span>Weather</span>
+        </button>
+        <button class="nav-item" data-page="map">
+          <i data-lucide="map"></i><span>City map</span>
+        </button>
+        <button class="nav-item" data-page="traffic">
+          <i data-lucide="route"></i><span>Traffic & commute</span>
+        </button>
+        <button class="nav-item" data-page="reports">
+          <i data-lucide="message-square-warning"></i><span>Community reports</span>
+        </button>
+        <button class="nav-item hidden" id="adminNav" data-page="admin">
+          <i data-lucide="shield-check"></i><span>Admin dashboard</span>
+        </button>
+      </nav>
 
-        <div class="avatar">DP</div>
+      <div class="sidebar-bottom">
+        <div class="system-card">
+          <div class="system-indicator"></div>
+          <div>
+            <strong>System online</strong>
+            <small>DAVAO PULSE platform</small>
+          </div>
+        </div>
+        <div class="sidebar-footer">DAVAO CITY · PHILIPPINES<br>COMMUNITY INFORMATION PLATFORM</div>
       </div>
+    </aside>
 
-    </header>
-
-    <div class="content">
-
-      <!-- OVERVIEW -->
-      <section id="overview" class="page active">
-
-        <div class="hero">
-          <div class="hero-content">
-
-            <div class="hero-badge">
-              <span class="status-dot"></span>
-              CITY INTELLIGENCE PLATFORM
-            </div>
-
-            <h1>
-              YOUR CITY.<br>
-              <span>IN REAL TIME.</span>
-            </h1>
-
-            <p>
-              Discover what's happening across Davao City.
-              Access weather updates, geographic information,
-              traffic insights and community observations.
-            </p>
-
-            <button class="primary-button" onclick="showPage('map')">
-              Explore Davao
-              <i data-lucide="arrow-up-right"></i>
-            </button>
-
-          </div>
-
-          <div class="hero-decoration">
-            <div class="orbit orbit-one"></div>
-            <div class="orbit orbit-two"></div>
-            <div class="orbit-core">
-              <i data-lucide="activity"></i>
-            </div>
-          </div>
-        </div>
-
-        <div class="section-heading">
-          <div>
-            <h2>City Snapshot</h2>
-            <p>Your overview of Davao City</p>
-          </div>
-          <span class="section-tag">LIVE DASHBOARD</span>
-        </div>
-
-        <div class="stats-grid">
-
-          <div class="stat-card glass">
-            <div class="stat-top">
-              <span>Temperature</span>
-              <i data-lucide="thermometer" class="cyan"></i>
-            </div>
-            <h3 id="temperature">--°C</h3>
-            <p>Davao City</p>
-          </div>
-
-          <div class="stat-card glass">
-            <div class="stat-top">
-              <span>Weather</span>
-              <i data-lucide="cloud-sun" class="cyan"></i>
-            </div>
-            <h3 id="condition">Loading...</h3>
-            <p>Current conditions</p>
-          </div>
-
-          <div class="stat-card glass">
-            <div class="stat-top">
-              <span>Traffic Status</span>
-              <i data-lucide="car" class="cyan"></i>
-            </div>
-            <h3>Monitoring</h3>
-            <p>Live traffic integration pending</p>
-          </div>
-
-          <div class="stat-card glass">
-            <div class="stat-top">
-              <span>Community Reports</span>
-              <i data-lucide="users" class="cyan"></i>
-            </div>
-            <h3 id="reportCount">0</h3>
-            <p>Reports in this session</p>
-          </div>
-
-        </div>
-
-        <div class="dashboard-grid">
-
-          <div class="glass dashboard-panel">
-            <div class="panel-heading">
-              <div>
-                <h2>Weather Overview</h2>
-                <p>Current atmospheric conditions</p>
-              </div>
-              <i data-lucide="cloud-sun" class="cyan panel-icon"></i>
-            </div>
-
-            <div class="weather-display">
-              <div>
-                <h3 id="weatherTemp">--°C</h3>
-                <p id="weatherCondition">Loading weather...</p>
-              </div>
-              <i data-lucide="cloud-sun" class="weather-big-icon"></i>
-            </div>
-
-            <div class="weather-details">
-              <div>
-                <i data-lucide="droplets"></i>
-                <span>Humidity</span>
-                <strong id="humidity">--%</strong>
-              </div>
-              <div>
-                <i data-lucide="wind"></i>
-                <span>Wind speed</span>
-                <strong id="wind">-- km/h</strong>
-              </div>
-            </div>
-
-          </div>
-
-          <div class="glass dashboard-panel">
-            <div class="panel-heading">
-              <div>
-                <h2>Platform Intelligence</h2>
-                <p>Platform information</p>
-              </div>
-              <i data-lucide="activity" class="cyan panel-icon"></i>
-            </div>
-
-            <div class="info-list">
-              <div>
-                <span>Weather API</span>
-                <strong class="text-green">Connected</strong>
-              </div>
-              <div>
-                <span>Geographic Map</span>
-                <strong class="text-green">Available</strong>
-              </div>
-              <div>
-                <span>Traffic Feed</span>
-                <strong class="text-muted">Pending</strong>
-              </div>
-              <div>
-                <span>Database</span>
-                <strong class="text-muted">Not connected</strong>
-              </div>
-            </div>
-
-          </div>
-
-        </div>
-
-      </section>
-
-      <!-- WEATHER -->
-      <section id="weather" class="page">
-
-        <div class="page-intro">
-          <div>
-            <span class="section-tag">ENVIRONMENTAL INTELLIGENCE</span>
-            <h1>Live Weather</h1>
-            <p>Current weather conditions for Davao City.</p>
-          </div>
-          <i data-lucide="cloud-sun" class="intro-icon"></i>
-        </div>
-
-        <div class="glass weather-main-card">
-          <p class="eyebrow">CURRENT TEMPERATURE</p>
-          <h2 id="weatherPageTemp">--°C</h2>
-          <h3 id="weatherPageCondition">Loading...</h3>
-          <p id="weatherUpdated" class="muted-text">Waiting for weather data...</p>
-        </div>
-
-        <div class="stats-grid weather-stats">
-          <div class="glass stat-card">
-            <span>Humidity</span>
-            <h3 id="weatherHumidity">--%</h3>
-          </div>
-          <div class="glass stat-card">
-            <span>Wind Speed</span>
-            <h3 id="weatherWind">-- km/h</h3>
-          </div>
-          <div class="glass stat-card">
-            <span>Feels Like</span>
-            <h3 id="weatherFeels">--°C</h3>
-          </div>
-          <div class="glass stat-card">
-            <span>Precipitation</span>
-            <h3 id="weatherRain">-- mm</h3>
-          </div>
-        </div>
-
-      </section>
-
-      <!-- MAP -->
-      <section id="map" class="page">
-
-        <div class="page-intro">
-          <div>
-            <span class="section-tag">GEOGRAPHIC INTELLIGENCE</span>
-            <h1>Davao City Map</h1>
-            <p>Explore Davao City and surrounding areas.</p>
-          </div>
-          <i data-lucide="map-pin" class="intro-icon"></i>
-        </div>
-
-        <div class="glass map-panel">
-          <div class="map-toolbar">
-            <div>
-              <h2>Interactive City Map</h2>
-              <p>OpenStreetMap geographic data</p>
-            </div>
-            <span class="map-status">MAP AVAILABLE</span>
-          </div>
-
-          <div id="cityMap"></div>
-
-          <p class="map-caption">
-            Map data © OpenStreetMap contributors.
-            Live traffic and construction overlays are not yet connected.
-          </p>
-        </div>
-
-      </section>
-
-      <!-- TRAFFIC -->
-      <section id="traffic" class="page">
-
-        <div class="page-intro">
-          <div>
-            <span class="section-tag">URBAN MOBILITY</span>
-            <h1>Traffic Intelligence</h1>
-            <p>Monitor traffic conditions and road information.</p>
-          </div>
-          <i data-lucide="car" class="intro-icon"></i>
-        </div>
-
-        <div class="glass empty-state">
-          <i data-lucide="traffic-cone"></i>
-          <h2>Traffic monitoring is being developed</h2>
-          <p>
-            A verified traffic data source will be integrated
-            in a future update. No live traffic conditions are
-            being displayed yet.
-          </p>
-        </div>
-
-      </section>
-
-      <!-- COMMUNITY -->
-      <section id="reports" class="page">
-
-        <div class="page-intro">
-          <div>
-            <span class="section-tag">COMMUNITY INTELLIGENCE</span>
-            <h1>Community Reports</h1>
-            <p>Share observations about your local area.</p>
-          </div>
-          <i data-lucide="users" class="intro-icon"></i>
-        </div>
-
-        <form id="reportForm" class="glass report-form">
-
-          <h2>Submit a Community Report</h2>
-          <p>Reports are currently stored only in this browser session.</p>
-
-          <label for="category">Report Category</label>
-          <select id="category" required>
-            <option value="Road issue">Road issue</option>
-            <option value="Flooding">Flooding</option>
-            <option value="Construction">Construction</option>
-            <option value="Traffic congestion">Traffic congestion</option>
-            <option value="Other">Other</option>
-          </select>
-
-          <label for="location">Location or Area</label>
-          <input id="location" maxlength="120" required placeholder="Example: Matina, Davao City">
-
-          <label for="description">Description</label>
-          <textarea id="description" maxlength="1000" required placeholder="Describe what you observed..."></textarea>
-
-          <button class="primary-button" type="submit">
-            Submit Report
-            <i data-lucide="send"></i>
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu" id="menuButton" aria-label="Open menu">
+            <i data-lucide="menu"></i>
           </button>
-
-          <p id="reportMessage" role="status"></p>
-
-        </form>
-
-        <div class="reports-heading">
-          <h2>Recent Reports</h2>
-          <span id="reportsTotal">0 reports</span>
-        </div>
-
-        <div id="reportList" class="report-list"></div>
-
-      </section>
-
-      <!-- ADMIN -->
-      <section id="admin" class="page">
-
-        <div class="page-intro">
           <div>
-            <span class="section-tag">PLATFORM MANAGEMENT</span>
-            <h1>Administration</h1>
-            <p>Administrator management portal.</p>
+            <div class="eyebrow">DAVAO CITY / LIVE DASHBOARD</div>
+            <h1 id="pageTitle">City overview</h1>
           </div>
-          <i data-lucide="shield" class="intro-icon"></i>
         </div>
-
-        <div class="glass empty-state">
-          <i data-lucide="shield-check"></i>
-          <h2>Secure administrator access coming next</h2>
-          <p>
-            Supabase authentication, administrator permissions,
-            report moderation and management tools will be
-            implemented before this portal is opened to users.
-          </p>
+        <div class="topbar-right">
+          <div class="live-pill"><span></span> PLATFORM STATUS</div>
+          <button class="account-button" id="accountButton">
+            <i data-lucide="user-round"></i><span id="accountLabel">Sign in</span>
+          </button>
         </div>
+      </header>
 
-      </section>
+      <div class="page-content">
+        <section class="page active" id="page-overview">
+          <div class="hero-panel">
+            <div class="hero-copy">
+              <div class="eyebrow cyan">YOUR CITY. CONNECTED.</div>
+              <h2>Stay ahead of<br><span>what's happening.</span></h2>
+              <p>Explore weather conditions, city locations, and community-submitted updates across Davao City.</p>
+              <button class="primary-button" data-goto="reports">
+                Explore community updates <i data-lucide="arrow-up-right"></i>
+              </button>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+              <div class="orbit orbit-a"></div>
+              <div class="orbit orbit-b"></div>
+              <div class="hero-core"><i data-lucide="activity"></i></div>
+              <div class="hero-coordinate">07°04' N<br>125°36' E</div>
+              <div class="hero-tag">DAVAO REGION</div>
+            </div>
+          </div>
 
-      <footer class="footer">
-        <div>
-          <strong>DAVAO<span> PULSE</span></strong>
-          <p>City Intelligence Platform</p>
-        </div>
-        <p>© 2026 DAVAO PULSE</p>
-      </footer>
+          <div class="section-heading">
+            <div><div class="eyebrow">CITY SNAPSHOT</div><h2>At a glance</h2></div>
+            <span class="updated-label" id="lastUpdated">Updating data…</span>
+          </div>
 
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-top"><span>Temperature</span><i data-lucide="thermometer-sun"></i></div>
+              <div class="stat-value" id="overviewTemp">--°C</div>
+              <div class="stat-note" id="overviewWeather">Loading weather…</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Humidity</span><i data-lucide="droplets"></i></div>
+              <div class="stat-value" id="overviewHumidity">--%</div>
+              <div class="stat-note">Current weather reading</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Community updates</span><i data-lucide="messages-square"></i></div>
+              <div class="stat-value" id="overviewReports">--</div>
+              <div class="stat-note">Approved public reports</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Platform</span><i data-lucide="radio-tower"></i></div>
+              <div class="stat-value status-value">ONLINE</div>
+              <div class="stat-note">Website services available</div>
+            </article>
+          </div>
+
+          <div class="content-grid">
+            <article class="panel">
+              <div class="panel-heading">
+                <div><div class="eyebrow">METEOROLOGY</div><h3>Weather right now</h3></div>
+                <i data-lucide="cloud-sun" class="heading-icon"></i>
+              </div>
+              <div class="weather-summary">
+                <div class="weather-big" id="weatherBig">--°</div>
+                <div><strong id="weatherDescription">Loading…</strong><small>Davao City, Philippines</small></div>
+              </div>
+              <div class="weather-details">
+                <div><i data-lucide="droplets"></i><span>Humidity</span><strong id="weatherHumidity">--%</strong></div>
+                <div><i data-lucide="wind"></i><span>Wind</span><strong id="weatherWind">-- km/h</strong></div>
+              </div>
+              <button class="text-button" data-goto="weather">Full weather details <i data-lucide="arrow-right"></i></button>
+            </article>
+
+            <article class="panel">
+              <div class="panel-heading">
+                <div><div class="eyebrow">CITY EXPLORER</div><h3>Explore Davao</h3></div>
+                <i data-lucide="map-pin" class="heading-icon"></i>
+              </div>
+              <div class="mini-map">
+                <div class="mini-map-grid"></div>
+                <div class="mini-map-pin"><i data-lucide="map-pin"></i></div>
+                <div class="mini-map-label">DAVAO CITY</div>
+              </div>
+              <button class="text-button" data-goto="map">Open interactive map <i data-lucide="arrow-right"></i></button>
+            </article>
+          </div>
+
+          <article class="panel recent-panel">
+            <div class="panel-heading">
+              <div><div class="eyebrow">FROM THE COMMUNITY</div><h3>Recent public reports</h3></div>
+              <button class="text-button" data-goto="reports">View all <i data-lucide="arrow-right"></i></button>
+            </div>
+            <div id="overviewReportList" class="report-list">
+              <div class="empty-state">Loading community reports…</div>
+            </div>
+          </article>
+        </section>
+
+        <section class="page" id="page-weather">
+          <div class="section-heading">
+            <div><div class="eyebrow">LIVE WEATHER DATA</div><h2>Davao weather</h2></div>
+            <button class="secondary-button" id="refreshWeather"><i data-lucide="refresh-cw"></i> Refresh</button>
+          </div>
+          <div class="weather-feature panel">
+            <div>
+              <div class="eyebrow">CURRENT CONDITIONS</div>
+              <div class="weather-feature-temp" id="fullTemp">--°C</div>
+              <h3 id="fullWeatherDescription">Loading weather…</h3>
+              <p>Davao City, Philippines</p>
+            </div>
+            <div class="weather-feature-icon"><i data-lucide="cloud-sun"></i></div>
+          </div>
+          <div class="stats-grid weather-stats">
+            <article class="stat-card"><div class="stat-top"><span>Humidity</span><i data-lucide="droplets"></i></div><div class="stat-value" id="fullHumidity">--%</div><div class="stat-note">Relative humidity</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Wind speed</span><i data-lucide="wind"></i></div><div class="stat-value" id="fullWind">--</div><div class="stat-note">Kilometers per hour</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Feels like</span><i data-lucide="thermometer"></i></div><div class="stat-value" id="fullFeels">--°C</div><div class="stat-note">Apparent temperature</div></article>
+          </div>
+          <p class="data-note">Weather data provided by Open-Meteo. Conditions are informational and may differ from official local advisories.</p>
+        </section>
+
+        <section class="page" id="page-map">
+          <div class="section-heading">
+            <div><div class="eyebrow">GEOGRAPHIC VIEW</div><h2>Davao city map</h2></div>
+            <span class="map-status"><span></span> MAP AVAILABLE</span>
+          </div>
+          <div class="panel map-panel">
+            <div id="cityMap"></div>
+            <div class="map-caption"><i data-lucide="map-pin"></i> Davao City, Davao Region, Philippines</div>
+          </div>
+          <p class="data-note">Map tiles © OpenStreetMap contributors. This map shows geographic locations; live traffic and official road-closure overlays are not connected yet.</p>
+        </section>
+
+        <section class="page" id="page-traffic">
+          <div class="section-heading">
+            <div><div class="eyebrow">MOBILITY INFORMATION</div><h2>Traffic & commute</h2></div>
+            <span class="map-status"><span></span> INFORMATIONAL</span>
+          </div>
+          <div class="notice-panel">
+            <div class="notice-icon"><i data-lucide="route"></i></div>
+            <div>
+              <h3>Traffic data integration is not connected yet</h3>
+              <p>DAVAO PULSE does not currently receive a verified live traffic feed. We won't display invented congestion levels or road closures.</p>
+            </div>
+          </div>
+          <div class="content-grid">
+            <article class="panel">
+              <div class="panel-heading"><div><div class="eyebrow">COMMUTE PLANNING</div><h3>Plan your route</h3></div><i data-lucide="navigation" class="heading-icon"></i></div>
+              <p class="muted">Use a navigation service for current routes, travel times, and road conditions.</p>
+              <a class="primary-button link-button" href="https://www.google.com/maps/search/?api=1&query=Davao+City" target="_blank" rel="noopener">Open Davao in Google Maps <i data-lucide="external-link"></i></a>
+            </article>
+            <article class="panel">
+              <div class="panel-heading"><div><div class="eyebrow">FARE INFORMATION</div><h3>Fare estimates</h3></div><i data-lucide="wallet" class="heading-icon"></i></div>
+              <p class="muted">Official, route-specific fare data has not been integrated. Confirm fares with the transport operator before travelling.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="page" id="page-reports">
+          <div class="section-heading">
+            <div><div class="eyebrow">COMMUNITY-POWERED INFORMATION</div><h2>Community reports</h2></div>
+            <button class="primary-button" id="newReportButton"><i data-lucide="plus"></i> Submit a report</button>
+          </div>
+          <div class="notice-panel compact-notice">
+            <div class="notice-icon"><i data-lucide="info"></i></div>
+            <div><h3>Help keep the community informed</h3><p>Reports are submitted for review. Only approved reports appear in the public feed.</p></div>
+          </div>
+
+          <div class="panel report-form-panel hidden" id="reportFormPanel">
+            <div class="panel-heading"><div><div class="eyebrow">NEW SUBMISSION</div><h3>Submit a community report</h3></div><button class="icon-button" id="closeReportForm" aria-label="Close"><i data-lucide="x"></i></button></div>
+            <form id="reportForm">
+              <label for="reportCategory">Report category</label>
+              <select id="reportCategory" required>
+                <option value="">Choose a category</option>
+                <option>Road issue</option>
+                <option>Flooding</option>
+                <option>Construction</option>
+                <option>Traffic congestion</option>
+                <option>Other</option>
+              </select>
+              <label for="reportLocation">Location in Davao City</label>
+              <input id="reportLocation" maxlength="120" placeholder="Example: Matina, Davao City" required>
+              <label for="reportDescription">What happened?</label>
+              <textarea id="reportDescription" minlength="5" maxlength="1000" rows="4" placeholder="Describe the situation clearly. Do not include private personal information." required></textarea>
+              <div class="form-actions"><button class="primary-button" type="submit" id="submitReportButton">Send report <i data-lucide="send"></i></button><span class="form-hint">Your report will be marked as pending review.</span></div>
+            </form>
+          </div>
+
+          <div class="section-heading list-heading"><div><div class="eyebrow">VERIFIED COMMUNITY FEED</div><h3>Public updates</h3></div><button class="secondary-button" id="refreshReports"><i data-lucide="refresh-cw"></i> Refresh</button></div>
+          <div id="publicReportList" class="report-list panel">
+            <div class="empty-state">Loading reports…</div>
+          </div>
+          <div id="myReportsWrap" class="hidden">
+            <div class="section-heading list-heading"><div><div class="eyebrow">YOUR SUBMISSIONS</div><h3>My reports</h3></div></div>
+            <div id="myReportList" class="report-list panel"></div>
+          </div>
+        </section>
+
+        <section class="page" id="page-admin">
+          <div class="section-heading">
+            <div><div class="eyebrow">RESTRICTED WORKSPACE</div><h2>Admin dashboard</h2></div>
+            <span class="admin-pill"><i data-lucide="shield-check"></i> ADMIN ACCESS</span>
+          </div>
+          <div class="notice-panel compact-notice">
+            <div class="notice-icon"><i data-lucide="shield"></i></div>
+            <div><h3>Moderation center</h3><p>Review community submissions before they become public.</p></div>
+          </div>
+          <div class="stats-grid admin-stats">
+            <article class="stat-card"><div class="stat-top"><span>Total reports</span><i data-lucide="files"></i></div><div class="stat-value" id="adminTotal">--</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Pending review</span><i data-lucide="clock"></i></div><div class="stat-value" id="adminPending">--</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Approved</span><i data-lucide="check-circle"></i></div><div class="stat-value" id="adminApproved">--</div></article>
+          </div>
+          <div class="section-heading list-heading"><div><div class="eyebrow">MODERATION QUEUE</div><h3>All community reports</h3></div><button class="secondary-button" id="refreshAdmin"><i data-lucide="refresh-cw"></i> Refresh</button></div>
+          <div id="adminReportList" class="report-list panel"><div class="empty-state">Loading admin reports…</div></div>
+        </section>
+
+        <footer class="main-footer">
+          <span>© <span id="year"></span> DAVAO PULSE</span>
+          <span>BUILT FOR A MORE CONNECTED DAVAO</span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="mobile-scrim" id="mobileScrim"></div>
+
+  <div class="modal-backdrop hidden" id="authModal">
+    <div class="auth-modal">
+      <button class="icon-button modal-close" id="closeAuth" aria-label="Close"><i data-lucide="x"></i></button>
+      <div class="brand modal-brand">
+        <div class="brand-mark"><i data-lucide="activity"></i></div>
+        <div><div class="brand-name">DAVAO<span>PULSE</span></div><div class="brand-caption">YOUR COMMUNITY ACCOUNT</div></div>
+      </div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth-tab="login">Sign in</button>
+        <button class="auth-tab" data-auth-tab="signup">Create account</button>
+      </div>
+      <form id="loginForm" class="auth-form">
+        <h2>Welcome back.</h2><p>Sign in to submit and track community reports.</p>
+        <label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+        <label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Your password">
+        <button class="primary-button full-button" type="submit" id="loginButton">Sign in <i data-lucide="arrow-right"></i></button>
+      </form>
+      <form id="signupForm" class="auth-form hidden">
+        <h2>Create your account.</h2><p>Join the Davao community information network.</p>
+        <label for="signupName">Display name</label><input id="signupName" maxlength="60" autocomplete="name" required placeholder="Your name">
+        <label for="signupEmail">Email address</label><input id="signupEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+        <label for="signupPassword">Password</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters">
+        <button class="primary-button full-button" type="submit" id="signupButton">Create account <i data-lucide="user-plus"></i></button>
+      </form>
+      <div class="auth-message" id="authMessage" role="status"></div>
+      <div class="auth-privacy">Your account is secured by Supabase authentication.</div>
     </div>
-
-  </main>
-</div>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-<script>
-/* =================================
-   DAVAO PULSE APPLICATION
-================================= */
-
-const pageNames = {
-  overview: "City Overview",
-  weather: "Live Weather",
-  map: "Davao City Map",
-  traffic: "Traffic Intelligence",
-  reports: "Community Reports",
-  admin: "Administration"
-};
-
-function refreshIcons() {
-  if (window.lucide) lucide.createIcons();
-}
-
-function showPage(id, button) {
-  const target = document.getElementById(id);
-  if (!target) return;
-
-  document.querySelectorAll(".page").forEach(page => {
-    page.classList.remove("active");
-  });
-
-  target.classList.add("active");
-
-  document.querySelectorAll(".nav-item").forEach(item => {
-    item.classList.remove("active");
-  });
-
-  const selected = button ||
-    document.querySelector('.nav-item[data-page="' + id + '"]');
-
-  if (selected) selected.classList.add("active");
-
-  document.getElementById("pageTitle").textContent =
-    pageNames[id] || "DAVAO PULSE";
-
-  closeSidebar();
-
-  if (id === "map") initializeMap();
-
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-/* MOBILE NAVIGATION */
-
-function toggleSidebar() {
-  const sidebar = document.getElementById("sidebar");
-  const overlay = document.getElementById("mobileOverlay");
-  const button = document.getElementById("menuButton");
-
-  const isOpen = sidebar.classList.toggle("mobile-open");
-
-  overlay.classList.toggle("visible", isOpen);
-  overlay.setAttribute("aria-hidden", String(!isOpen));
-
-  button.setAttribute("aria-expanded", String(isOpen));
-  button.innerHTML = isOpen
-    ? '<i data-lucide="x"></i>'
-    : '<i data-lucide="menu"></i>';
-
-  refreshIcons();
-}
-
-function closeSidebar() {
-  const sidebar = document.getElementById("sidebar");
-  const overlay = document.getElementById("mobileOverlay");
-  const button = document.getElementById("menuButton");
-
-  sidebar.classList.remove("mobile-open");
-  overlay.classList.remove("visible");
-  overlay.setAttribute("aria-hidden", "true");
-
-  button.setAttribute("aria-expanded", "false");
-  button.innerHTML = '<i data-lucide="menu"></i>';
-
-  refreshIcons();
-}
-
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape") closeSidebar();
-});
-
-/* LIVE WEATHER */
-
-const weatherDescriptions = {
-  0: "Clear sky",
-  1: "Mainly clear",
-  2: "Partly cloudy",
-  3: "Overcast",
-  45: "Fog",
-  48: "Depositing rime fog",
-  51: "Light drizzle",
-  53: "Drizzle",
-  55: "Heavy drizzle",
-  61: "Light rain",
-  63: "Rain",
-  65: "Heavy rain",
-  80: "Rain showers",
-  81: "Rain showers",
-  82: "Heavy rain showers",
-  95: "Thunderstorm",
-  96: "Thunderstorm with hail",
-  99: "Thunderstorm with hail"
-};
-
-async function loadWeather() {
-  const url =
-    "https://api.open-meteo.com/v1/forecast" +
-    "?latitude=7.0731" +
-    "&longitude=125.6128" +
-    "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m" +
-    "&timezone=Asia%2FManila";
-
-  try {
-    const response = await fetch(url);
-    if (!response.ok) throw new Error("Weather API error");
-
-    const data = await response.json();
-    const current = data.current;
-
-    const temperature = current.temperature_2m;
-    const humidity = current.relative_humidity_2m;
-    const wind = current.wind_speed_10m;
-    const feels = current.apparent_temperature;
-    const rain = current.precipitation;
-
-    const condition =
-      weatherDescriptions[current.weather_code] || "Weather conditions";
-
-    setText("temperature", temperature + "°C");
-    setText("condition", condition);
-    setText("humidity", humidity + "%");
-    setText("wind", wind + " km/h");
-
-    setText("weatherTemp", temperature + "°C");
-    setText("weatherCondition", condition);
-
-    setText("weatherPageTemp", temperature + "°C");
-    setText("weatherPageCondition", condition);
-
-    setText("weatherHumidity", humidity + "%");
-    setText("weatherWind", wind + " km/h");
-    setText("weatherFeels", feels + "°C");
-    setText("weatherRain", rain + " mm");
-
-    setText(
-      "weatherUpdated",
-      "Last API update: " + new Date().toLocaleString("en-PH")
-    );
-
-  } catch (error) {
-    setText("condition", "Unavailable");
-    setText("weatherCondition", "Weather data unavailable");
-    setText("weatherPageCondition", "Weather data unavailable");
-    setText("weatherUpdated", "Unable to retrieve current weather.");
-  }
-}
-
-function setText(id, value) {
-  const element = document.getElementById(id);
-  if (element) element.textContent = value;
-}
-
-/* INTERACTIVE MAP */
-
-let mapInstance = null;
-
-function initializeMap() {
-  const mapElement = document.getElementById("cityMap");
-
-  if (mapInstance || !mapElement || !window.L) return;
-
-  mapInstance = L.map("cityMap").setView(
-    [7.0731, 125.6128],
-    12
-  );
-
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: "&copy; OpenStreetMap contributors",
-    maxZoom: 19
-  }).addTo(mapInstance);
-
-  L.marker([7.0731, 125.6128])
-    .addTo(mapInstance)
-    .bindPopup("<strong>Davao City</strong><br>City center");
-
-  setTimeout(() => mapInstance.invalidateSize(), 150);
-}
-
-/* COMMUNITY REPORTS */
-
-const reports = [];
-
-const reportForm = document.getElementById("reportForm");
-
-reportForm.addEventListener("submit", event => {
-  event.preventDefault();
-
-  const report = {
-    category: document.getElementById("category").value,
-    location: document.getElementById("location").value.trim(),
-    description: document.getElementById("description").value.trim(),
-    date: new Date().toLocaleString("en-PH")
-  };
-
-  if (!report.location || !report.description) return;
-
-  reports.unshift(report);
-
-  renderReports();
-
-  setText("reportMessage", "Report added to this browser session.");
-
-  reportForm.reset();
-});
-
-function renderReports() {
-  const list = document.getElementById("reportList");
-  list.replaceChildren();
-
-  reports.forEach(report => {
-    const card = document.createElement("article");
-    card.className = "glass report-card";
-
-    const category = document.createElement("strong");
-    category.className = "cyan";
-    category.textContent = report.category;
-
-    const location = document.createElement("h3");
-    location.textContent = report.location;
-
-    const description = document.createElement("p");
-    description.textContent = report.description;
-
-    const date = document.createElement("small");
-    date.textContent = report.date;
-
-    card.append(category, location, description, date);
-    list.appendChild(card);
-  });
-
-  setText("reportCount", reports.length);
-  setText("reportsTotal", reports.length + " reports");
-}
-
-/* INITIALIZE */
-
-refreshIcons();
-loadWeather();
-
-setInterval(loadWeather, 10 * 60 * 1000);
-
-</script>
-
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="./supabase.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const db = window.davaoSupabase;
+    let currentUser = null;
+    let currentRole = "user";
+    let cityMap = null;
+    let toastTimer = null;
+
+    const pageTitles = {
+      overview: "City overview",
+      weather: "Weather conditions",
+      map: "Davao city map",
+      traffic: "Traffic & commute",
+      reports: "Community reports",
+      admin: "Admin dashboard"
+    };
+
+    function showToast(message) {
+      const toast = $("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 3500);
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      })[char]);
+    }
+
+    function refreshIcons() {
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function showPage(page) {
+      if (page === "admin" && currentRole !== "admin") {
+        showToast("Admin access is required.");
+        return;
+      }
+      document.querySelectorAll(".page").forEach((el) => el.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach((el) => el.classList.toggle("active", el.dataset.page === page));
+      const target = $("page-" + page);
+      if (target) target.classList.add("active");
+      $("pageTitle").textContent = pageTitles[page] || "DAVAO PULSE";
+      closeSidebar();
+      if (page === "map") setTimeout(initializeMap, 100);
+      if (page === "reports") loadReports();
+      if (page === "admin") loadAdminReports();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      refreshIcons();
+    }
+
+    function openSidebar() {
+      $("sidebar").classList.add("sidebar-open");
+      $("mobileScrim").classList.add("visible");
+    }
+    function closeSidebar() {
+      $("sidebar").classList.remove("sidebar-open");
+      $("mobileScrim").classList.remove("visible");
+    }
+
+    document.querySelectorAll(".nav-item").forEach((button) => {
+      button.addEventListener("click", () => showPage(button.dataset.page));
+    });
+    document.querySelectorAll("[data-goto]").forEach((button) => {
+      button.addEventListener("click", () => showPage(button.dataset.goto));
+    });
+    $("menuButton").addEventListener("click", openSidebar);
+    $("mobileScrim").addEventListener("click", closeSidebar);
+    $("year").textContent = new Date().getFullYear();
+
+    function weatherText(code) {
+      if (code === 0) return "Clear sky";
+      if ([1, 2].includes(code)) return "Mostly clear";
+      if (code === 3) return "Overcast";
+      if ([45, 48].includes(code)) return "Foggy";
+      if ([51, 53, 55, 56, 57].includes(code)) return "Drizzle";
+      if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return "Rain";
+      if ([71, 73, 75, 77, 85, 86].includes(code)) return "Snow";
+      if ([95, 96, 99].includes(code)) return "Thunderstorm";
+      return "Current conditions";
+    }
+
+    async function loadWeather() {
+      try {
+        const url = "https://api.open-meteo.com/v1/forecast?latitude=7.0731&longitude=125.6128&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&timezone=Asia%2FManila";
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("Weather service unavailable");
+        const data = await response.json();
+        const current = data.current;
+        const temp = Math.round(current.temperature_2m);
+        const humidity = Math.round(current.relative_humidity_2m);
+        const wind = Math.round(current.wind_speed_10m);
+        const feels = Math.round(current.apparent_temperature);
+        const description = weatherText(current.weather_code);
+
+        $("overviewTemp").textContent = temp + "°C";
+        $("overviewHumidity").textContent = humidity + "%";
+        $("overviewWeather").textContent = description;
+        $("weatherBig").textContent = temp + "°";
+        $("weatherDescription").textContent = description;
+        $("weatherHumidity").textContent = humidity + "%";
+        $("weatherWind").textContent = wind + " km/h";
+        $("fullTemp").textContent = temp + "°C";
+        $("fullWeatherDescription").textContent = description;
+        $("fullHumidity").textContent = humidity + "%";
+        $("fullWind").textContent = wind + " km/h";
+        $("fullFeels").textContent = feels + "°C";
+        $("lastUpdated").textContent = "Updated " + new Date().toLocaleTimeString("en-PH", { hour: "numeric", minute: "2-digit" });
+      } catch (error) {
+        $("overviewWeather").textContent = "Weather temporarily unavailable";
+        $("weatherDescription").textContent = "Unable to load weather";
+        $("fullWeatherDescription").textContent = "Unable to load weather";
+        console.error(error);
+      }
+    }
+    $("refreshWeather").addEventListener("click", loadWeather);
+    loadWeather();
+    setInterval(loadWeather, 10 * 60 * 1000);
+
+    function initializeMap() {
+      if (cityMap) {
+        setTimeout(() => cityMap.invalidateSize(), 150);
+        return;
+      }
+      if (!window.L) {
+        $("cityMap").textContent = "Map library could not be loaded.";
+        return;
+      }
+      cityMap = L.map("cityMap").setView([7.0731, 125.6128], 12);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(cityMap);
+      L.marker([7.0731, 125.6128]).addTo(cityMap)
+        .bindPopup("<strong>Davao City</strong><br>Davao Region, Philippines")
+        .openPopup();
+    }
+
+    function setAuthUI() {
+      $("accountLabel").textContent = currentUser ? (currentUser.user_metadata?.display_name || currentUser.email.split("@")[0]) : "Sign in";
+      $("adminNav").classList.toggle("hidden", currentRole !== "admin");
+      $("myReportsWrap").classList.toggle("hidden", !currentUser);
+      $("accountButton").innerHTML = currentUser
+        ? '<i data-lucide="user-round-check"></i><span>' + escapeHTML(currentUser.user_metadata?.display_name || "Account") + '</span>'
+        : '<i data-lucide="user-round"></i><span>Sign in</span>';
+      refreshIcons();
+    }
+
+    async function checkProfile() {
+      currentRole = "user";
+      if (!currentUser || !db) {
+        setAuthUI();
+        return;
+      }
+      const { data, error } = await db.from("profiles").select("role").eq("id", currentUser.id).maybeSingle();
+      if (!error && data?.role === "admin") currentRole = "admin";
+      setAuthUI();
+    }
+
+    async function syncSession() {
+      if (!db) return;
+      const { data } = await db.auth.getSession();
+      currentUser = data.session?.user || null;
+      await checkProfile();
+      await loadReports();
+    }
+
+    function openAuth(tab = "login") {
+      $("authModal").classList.remove("hidden");
+      setAuthTab(tab);
+      $("authMessage").textContent = "";
+    }
+    function closeAuth() {
+      $("authModal").classList.add("hidden");
+    }
+    function setAuthTab(tab) {
+      document.querySelectorAll(".auth-tab").forEach((button) => button.classList.toggle("active", button.dataset.authTab === tab));
+      $("loginForm").classList.toggle("hidden", tab !== "login");
+      $("signupForm").classList.toggle("hidden", tab !== "signup");
+      $("authMessage").textContent = "";
+    }
+    document.querySelectorAll(".auth-tab").forEach((button) => button.addEventListener("click", () => setAuthTab(button.dataset.authTab)));
+    $("accountButton").addEventListener("click", async () => {
+      if (!currentUser) {
+        openAuth("login");
+        return;
+      }
+      const confirmed = confirm("Sign out of DAVAO PULSE?");
+      if (!confirmed) return;
+      const { error } = await db.auth.signOut();
+      if (error) showToast(error.message);
+      else showToast("You have signed out.");
+    });
+    $("closeAuth").addEventListener("click", closeAuth);
+    $("authModal").addEventListener("click", (event) => {
+      if (event.target === $("authModal")) closeAuth();
+    });
+
+    $("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!db) return showToast("Supabase is not configured yet.");
+      const button = $("loginButton");
+      button.disabled = true;
+      $("authMessage").textContent = "Signing in…";
+      const { error } = await db.auth.signInWithPassword({
+        email: $("loginEmail").value.trim(),
+        password: $("loginPassword").value
+      });
+      button.disabled = false;
+      if (error) $("authMessage").textContent = error.message;
+      else {
+        $("authMessage").textContent = "Signed in successfully.";
+        closeAuth();
+        showToast("Welcome back!");
+      }
+    });
+
+    $("signupForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!db) return showToast("Supabase is not configured yet.");
+      const button = $("signupButton");
+      button.disabled = true;
+      $("authMessage").textContent = "Creating your account…";
+      const { data, error } = await db.auth.signUp({
+        email: $("signupEmail").value.trim(),
+        password: $("signupPassword").value,
+        options: {
+          data: { display_name: $("signupName").value.trim() }
+        }
+      });
+      button.disabled = false;
+      if (error) {
+        $("authMessage").textContent = error.message;
+      } else if (data.session) {
+        $("authMessage").textContent = "Account created successfully.";
+        closeAuth();
+        showToast("Your account is ready.");
+      } else {
+        $("authMessage").textContent = "Account created. Check your email to confirm your address, then sign in.";
+      }
+    });
+
+    $("newReportButton").addEventListener("click", () => {
+      if (!currentUser) {
+        openAuth("login");
+        $("authMessage").textContent = "Sign in to submit a community report.";
+        return;
+      }
+      $("reportFormPanel").classList.remove("hidden");
+      $("reportFormPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    $("closeReportForm").addEventListener("click", () => $("reportFormPanel").classList.add("hidden"));
+
+    function reportCard(report, adminMode = false) {
+      const date = report.created_at ? new Date(report.created_at).toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" }) : "Date unavailable";
+      const status = report.status || "pending";
+      const statusClass = status.toLowerCase();
+      const moderation = adminMode ? `
+        <div class="moderation-actions">
+          <button class="small-action approve-action" data-report-action="approved" data-id="${escapeHTML(report.id)}">Approve</button>
+          <button class="small-action reject-action" data-report-action="rejected" data-id="${escapeHTML(report.id)}">Reject</button>
+          <button class="small-action pending-action" data-report-action="pending" data-id="${escapeHTML(report.id)}">Pending</button>
+        </div>` : "";
+      return `
+        <article class="report-item">
+          <div class="report-symbol"><i data-lucide="${report.category === "Flooding" ? "cloud-rain" : report.category === "Traffic congestion" ? "car-front" : report.category === "Construction" ? "construction" : "map-pin"}"></i></div>
+          <div class="report-main">
+            <div class="report-title-row"><h4>${escapeHTML(report.category)}</h4><span class="status-tag ${statusClass}">${escapeHTML(status)}</span></div>
+            <div class="report-location"><i data-lucide="map-pin"></i> ${escapeHTML(report.location)}</div>
+            <p>${escapeHTML(report.description)}</p>
+            <small>${escapeHTML(date)}</small>
+            ${moderation}
+          </div>
+        </article>`;
+    }
+
+    async function loadReports() {
+      if (!db) {
+        $("publicReportList").innerHTML = '<div class="empty-state">Connect Supabase to load community reports.</div>';
+        $("overviewReportList").innerHTML = '<div class="empty-state">Supabase connection required.</div>';
+        return;
+      }
+      const { data: approved, error } = await db.from("community_reports")
+        .select("*").eq("status", "approved").order("created_at", { ascending: false }).limit(50);
+      if (error) {
+        $("publicReportList").innerHTML = '<div class="empty-state">Could not load public reports. Check your Supabase table and RLS policies.</div>';
+        console.error(error);
+        return;
+      }
+      const publicReports = approved || [];
+      $("publicReportList").innerHTML = publicReports.length
+        ? publicReports.map((report) => reportCard(report)).join("")
+        : '<div class="empty-state">No approved community reports yet.</div>';
+      $("overviewReportList").innerHTML = publicReports.length
+        ? publicReports.slice(0, 3).map((report) => reportCard(report)).join("")
+        : '<div class="empty-state">No approved public reports yet. Be the first to contribute.</div>';
+      $("overviewReports").textContent = publicReports.length;
+
+      if (currentUser) {
+        const { data: mine, error: mineError } = await db.from("community_reports")
+          .select("*").eq("user_id", currentUser.id).order("created_at", { ascending: false }).limit(50);
+        $("myReportList").innerHTML = mineError
+          ? '<div class="empty-state">Could not load your submissions.</div>'
+          : (mine?.length ? mine.map((report) => reportCard(report)).join("") : '<div class="empty-state">You have not submitted any reports yet.</div>');
+      }
+      refreshIcons();
+    }
+
+    $("reportForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!currentUser) {
+        openAuth("login");
+        return;
+      }
+      const button = $("submitReportButton");
+      button.disabled = true;
+      const report = {
+        user_id: currentUser.id,
+        category: $("reportCategory").value,
+        location: $("reportLocation").value.trim(),
+        description: $("reportDescription").value.trim(),
+        status: "pending"
+      };
+      const { error } = await db.from("community_reports").insert(report);
+      button.disabled = false;
+      if (error) {
+        showToast("Report could not be submitted: " + error.message);
+        return;
+      }
+      $("reportForm").reset();
+      $("reportFormPanel").classList.add("hidden");
+      showToast("Report submitted for review.");
+      await loadReports();
+    });
+
+    $("refreshReports").addEventListener("click", loadReports);
+    $("refreshAdmin").addEventListener("click", loadAdminReports);
+
+    async function loadAdminReports() {
+      if (!db || currentRole !== "admin") return;
+      $("adminReportList").innerHTML = '<div class="empty-state">Loading moderation queue…</div>';
+      const { data, error } = await db.from("community_reports")
+        .select("*").order("created_at", { ascending: false }).limit(200);
+      if (error) {
+        $("adminReportList").innerHTML = '<div class="empty-state">Unable to load admin reports. Check the admin RLS policy.</div>';
+        console.error(error);
+        return;
+      }
+      const reports = data || [];
+      $("adminTotal").textContent = reports.length;
+      $("adminPending").textContent = reports.filter((r) => r.status === "pending").length;
+      $("adminApproved").textContent = reports.filter((r) => r.status === "approved").length;
+      $("adminReportList").innerHTML = reports.length
+        ? reports.map((report) => reportCard(report, true)).join("")
+        : '<div class="empty-state">No reports have been submitted yet.</div>';
+      refreshIcons();
+    }
+
+    $("adminReportList").addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-report-action]");
+      if (!button || currentRole !== "admin") return;
+      const id = button.dataset.id;
+      const status = button.dataset.reportAction;
+      button.disabled = true;
+      const { error } = await db.from("community_reports").update({ status }).eq("id", id);
+      button.disabled = false;
+      if (error) {
+        showToast("Could not update report: " + error.message);
+        return;
+      }
+      showToast("Report status updated.");
+      await loadAdminReports();
+      await loadReports();
+    });
+
+    if (db) {
+      db.auth.onAuthStateChange((_event, session) => {
+        currentUser = session?.user || null;
+        setTimeout(async () => {
+          await checkProfile();
+          await loadReports();
+        }, 0);
+      });
+      syncSession();
+    } else {
+      $("accountLabel").textContent = "Setup required";
+      $("publicReportList").innerHTML = '<div class="empty-state">Supabase is not configured. Add your project URL and publishable key in supabase.js.</div>';
+      console.warn("Supabase client not found. Check supabase.js and the script order.");
+    }
+
+    refreshIcons();
+  </script>
 </body>
 </html>
