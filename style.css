@@ -1,0 +1,233 @@
+
+/* =================================
+   DAVAO PULSE — DESIGN SYSTEM
+   Futuristic Urban Intelligence
+================================= */
+
+:root {
+  --background: #07111f;
+  --surface: #0d1b2b;
+  --surface-light: #12283b;
+  --cyan: #22d3ee;
+  --cyan-light: #67e8f9;
+  --text: #e6f4ff;
+  --muted: #8295a8;
+  --border: rgba(103, 232, 249, .13);
+  --glass: rgba(13, 27, 43, .78);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 75% 0%, rgba(8, 145, 178, .12), transparent 38%),
+    radial-gradient(ellipse at 0% 80%, rgba(8, 47, 73, .2), transparent 40%),
+    var(--background);
+  color: var(--text);
+  letter-spacing: -.2px;
+}
+
+/* Glass surfaces */
+
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-radius: 20px;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, .18);
+  transition: border-color .3s, transform .3s, box-shadow .3s;
+}
+
+.glass:hover {
+  border-color: rgba(34, 211, 238, .3);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .25);
+}
+
+/* Navigation */
+
+.nav-item {
+  position: relative;
+  overflow: hidden;
+  transition: all .25s ease;
+}
+
+.nav-item:hover {
+  transform: translateX(4px);
+  background: rgba(34, 211, 238, .08);
+}
+
+.nav-item.active {
+  background: linear-gradient(
+    90deg,
+    rgba(34, 211, 238, .16),
+    rgba(34, 211, 238, .025)
+  );
+  color: var(--cyan-light);
+}
+
+.nav-item.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 20%;
+  height: 60%;
+  width: 3px;
+  background: var(--cyan);
+  border-radius: 5px;
+  box-shadow: 0 0 15px var(--cyan);
+}
+
+/* Hero */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  border: 1px solid rgba(34, 211, 238, .2);
+  box-shadow: 0 20px 70px rgba(0, 0, 0, .25);
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  width: 350px;
+  height: 350px;
+  right: -120px;
+  bottom: -200px;
+  background: rgba(34, 211, 238, .12);
+  filter: blur(80px);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* Buttons */
+
+button {
+  cursor: pointer;
+  transition: all .25s ease;
+}
+
+button:active {
+  transform: scale(.97);
+}
+
+button.bg-cyan-400 {
+  box-shadow: 0 5px 25px rgba(34, 211, 238, .16);
+}
+
+button.bg-cyan-400:hover {
+  box-shadow: 0 5px 35px rgba(34, 211, 238, .35);
+  transform: translateY(-2px);
+}
+
+/* Inputs */
+
+input, textarea, select {
+  color: var(--text);
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: var(--cyan) !important;
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, .1);
+}
+
+input::placeholder, textarea::placeholder {
+  color: #64748b;
+}
+
+/* Page animations */
+
+.page.active {
+  animation: pageEnter .4s cubic-bezier(.2, .8, .2, 1);
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Subtle pulse */
+
+@keyframes cyanPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 rgba(34, 211, 238, 0);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(34, 211, 238, .12);
+  }
+}
+
+/* Map */
+
+#cityMap {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  z-index: 1;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #0d1b2b;
+  color: white;
+}
+
+/* Scrollbar */
+
+::-webkit-scrollbar {
+  width: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #07111f;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #16445a;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #22d3ee;
+}
+
+/* Selection */
+
+::selection {
+  background: #22d3ee;
+  color: #07111f;
+}
+
+/* Mobile */
+
+@media (max-width: 768px) {
+  .hero {
+    border-radius: 20px;
+  }
+
+  .glass {
+    border-radius: 16px;
+  }
+
+  #cityMap {
+    height: 400px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
